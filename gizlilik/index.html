@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yıldız Fısıltısı gizlilik</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121735;--deep:#0b0f26;--ink:#eef0fb;--soft:#c3c7e6;--lila:#b8a4f4;--pink:#f4a9cc;--line:#2c3466}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+header{background:linear-gradient(180deg,var(--deep),var(--bg))}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:260px}}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;margin-top:1.6em;color:var(--lila)}
+p,li{max-width:68ch;color:var(--soft)}
+strong{color:var(--ink)}
+a{color:var(--pink)}a:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--ink)}
+.meta{font-size:14px;color:var(--soft)}
+nav.scroll{display:flex;gap:10px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--deep);border-block:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 16px;border-radius:999px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+nav.scroll a:hover{border-color:var(--lila)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-top:28px;background:var(--line);border-radius:14px;overflow:hidden}
+.facts div{background:var(--deep);padding:18px 20px}
+.facts b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--lila);margin-bottom:4px}
+.facts span{font-size:15px;color:var(--soft)}
+.alt{background:var(--deep)}
+.scope{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{color:var(--ink)}td{color:var(--soft)}
+code{overflow-wrap:anywhere;color:var(--ink);font-size:14px}
+footer{background:var(--deep);border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="in hero">
+  <div>
+   <p class="meta">Yıldız Fısıltısı · YouTube yayın aracı</p>
+   <h1>Kanalımızın verisi yalnızca kanalımızı yönetmek için kullanılır</h1>
+   <p class="lead">Bu araç, Yıldız Fısıltısı YouTube kanalının sahibi tarafından, yalnızca o kanala video yüklemek, kanal ve oynatma listesi bilgilerini düzenlemek ve kanalın istatistiklerini görmek için kullanılır. Veri satılmaz, paylaşılmaz, reklam için kullanılmaz.</p>
+   <p class="meta">Yürürlük tarihi: 14 Aralık 2026 · <a href="#en">English version</a> · <a href="/">Ana sayfa</a></p>
+  </div>
+  <svg viewBox="0 0 400 340" role="img" aria-label="Bulutların üzerinde hilal ve yıldızlar">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2454"/><stop offset="1" stop-color="#2d2a6e"/></linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e8"/><stop offset="1" stop-color="#e6d6ff"/></linearGradient>
+    <linearGradient id="cl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbb8ff"/><stop offset="1" stop-color="#8c78d8"/></linearGradient>
+    <clipPath id="c"><rect width="400" height="340" rx="28"/></clipPath>
+   </defs>
+   <g clip-path="url(#c)">
+    <rect width="400" height="340" fill="url(#sky)"/>
+    <circle cx="210" cy="130" r="118" fill="#b8a4f4" opacity=".10"/>
+    <path d="M232 52a86 86 0 1 0 64 136a70 70 0 1 1-64-136z" fill="url(#moon)"/>
+    <path d="M232 52a86 86 0 0 0-50 150a86 86 0 0 1 50-150z" fill="#d9c9ff" opacity=".45"/>
+    <g fill="#fff6e8">
+     <path d="M82 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
+     <path d="M330 48l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+     <path d="M346 150l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+     <circle cx="140" cy="40" r="2.5"/><circle cx="60" cy="150" r="2"/><circle cx="300" cy="110" r="2"/><circle cx="372" cy="92" r="1.8"/><circle cx="112" cy="120" r="1.6"/>
+    </g>
+    <path d="M-10 290c30-40 80-44 110-20c20-38 82-46 110-8c26-30 86-28 104 6c30-14 72 0 86 30v52H-10z" fill="#5b4fa6" opacity=".7"/>
+    <path d="M-10 312c34-34 86-34 112-8c22-30 76-34 100 0c26-22 74-22 96 4c24-12 66-6 102 20v20H-10z" fill="url(#cl)"/>
+    <path d="M40 318c20-12 46-12 62 0" stroke="#efe6ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+    <path d="M230 316c18-10 40-10 56 2" stroke="#efe6ff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+   </g>
+  </svg>
+ </div>
+ <div class="in facts">
+  <div><b>Tek kullanıcı</b><span>Aracı yalnızca kanal sahibi kendi kanalı için kullanır.</span></div>
+  <div><b>Satış yok</b><span>YouTube verisi satılmaz, kiralanmaz, reklam için kullanılmaz.</span></div>
+  <div><b>Her an geri alınır</b><span>Erişim Google hesabı ayarlarından tek tıkla kaldırılır.</span></div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Site"><a href="/">Ana sayfa</a><a href="/gizlilik/">Gizlilik politikası</a><a href="/sartlar/">Kullanım şartları</a><a href="https://www.youtube.com/@yildizfisiltisitr">YouTube kanalı</a></nav>
+
+<main>
+<section class="band" id="arac"><div class="in">
+ <h2>Araç ne yapar</h2>
+ <p>Yıldız Fısıltısı; burç yorumları ve rüya tabirleri üzerine kısa videolar (YouTube Shorts) yayınlayan bir kanaldır. Videolar kanal sahibinin kendi üretim düzeninde hazırlanır. Bu araç, hazır videoları <strong>YouTube API Hizmetleri</strong> üzerinden kanala yükler, başlık, açıklama, etiket ve oynatma listelerini düzenler, kanalın kendi videolarının istatistiklerini ve yorumlarını okur.</p>
+ <p>Araç halka açık bir uygulama değildir. Başka kişilerin hesaplarına bağlanmaz, başka kullanıcıların verisini toplamaz. Bu aracı kullanarak <a href="https://www.youtube.com/t/terms">YouTube Hizmet Şartları</a>'nı kabul etmiş olursunuz. Google'ın veriyi nasıl işlediği <a href="https://policies.google.com/privacy">Google Gizlilik Politikası</a>'nda açıklanır.</p>
+
+ <h3 id="veri">Erişilen veri</h3>
+ <p>Araç, Google hesabıyla OAuth 2.0 üzerinden yetkilendirilir ve aşağıdaki izinleri ister:</p>
+ <div class="scope"><table class="stack">
+  <thead><tr><th>İzin</th><th>Ne için</th></tr></thead>
+  <tbody>
+   <tr><td><code>youtube</code></td><td>Kanala video ve kapak yüklemek; video başlığı, açıklaması, etiketleri, oynatma listeleri ve kanal açıklamasını düzenlemek; kanalın kendi videolarına gelen yorumlara yanıt yazmak.</td></tr>
+   <tr><td><code>youtube.readonly</code></td><td>Kanal bilgisini, kanalın kendi videolarının herkese açık istatistiklerini (izlenme, beğeni, yorum sayısı) ve yorumlarını okumak.</td></tr>
+  </tbody>
+ </table></div>
+ <p>Araç; YouTube'daki diğer kanalların özel verisine, ödeme bilgisine, e-posta içeriğine, kişi listelerine veya izleyicilerin kişisel bilgilerine erişmez. Yorumlar yalnızca kanalın kendi videolarından ve YouTube'un herkese açık gösterdiği haliyle okunur.</p>
+
+ <h3 id="kullanim">Verinin kullanımı</h3>
+ <ul>
+  <li>Videoları kanala yüklemek ve video bilgilerini doğru tutmak.</li>
+  <li>Hangi konuların izleyiciye daha yararlı olduğunu görmek için kanalın kendi istatistiklerini toplu olarak incelemek.</li>
+  <li>İzleyici yorumlarındaki soru ve konu isteklerini okuyup yanıtlamak, sonraki video konularını seçmek.</li>
+ </ul>
+ <p>YouTube verisi reklam hedeflemesi, profil çıkarma, kredi değerlendirmesi veya yapay zekâ modeli eğitimi için kullanılmaz.</p>
+</div></section>
+
+<section class="band alt" id="saklama"><div class="in">
+ <h2>Saklama ve güvenlik</h2>
+ <p><strong>Erişim anahtarları:</strong> Google'ın verdiği erişim ve yenileme anahtarları yalnızca kanal sahibinin kendi çalışma ortamında, sadece sahibinin okuyabildiği dosya izinleriyle tutulur. Uygulama kimliğinin gizli anahtarı kodda veya dosyada değil, ortamın şifreli gizli ayarlarında durur. Anahtarlar hiçbir paylaşılan depoya, yedeğe veya belgeye yazılmaz.</p>
+ <p><strong>İstatistik ve yorum özetleri:</strong> Kanalın kendi videolarına ait sayılar ve yorumlardan çıkarılan konu notları, kanal sahibinin özel üretim panelinde tutulur. Bu notlar kişisel bilgi içermez ve en fazla 12 ay saklanır, sonra silinir.</p>
+ <p><strong>Silme:</strong> Erişim geri alındığında ya da araç kullanımdan kaldırıldığında saklanan anahtarlar 7 gün içinde silinir. YouTube API Hizmetleri'nden alınan veri, YouTube'un geliştirici politikalarının izin verdiği süreyi aşmayacak şekilde yenilenir veya silinir.</p>
+
+ <h3 id="paylasim">Paylaşım</h3>
+ <p>YouTube'dan alınan veri üçüncü kişilerle paylaşılmaz, satılmaz, aktarılmaz. Tek istisna yasal bir zorunluluktur. Araç, verileri Google/YouTube dışında bir hizmete göndermez.</p>
+ <p><strong>Google API Hizmetleri Kullanıcı Verisi Politikası:</strong> Bu aracın Google API'lerinden aldığı bilgileri kullanması ve başka bir uygulamaya aktarması, <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>'ye, Sınırlı Kullanım (Limited Use) şartları dahil, uyar.</p>
+ <p><strong>Çerezler:</strong> Bu sayfa ve araç çerez veya izleme kodu kullanmaz.</p>
+
+ <h3 id="geri">Erişimi geri alma</h3>
+ <p>Aracın Google hesabına erişimini istediğiniz zaman <a href="https://myaccount.google.com/connections">Google hesabı → Üçüncü taraf bağlantıları</a> sayfasından kaldırabilirsiniz (eski adres: <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>). Kaldırıldığı anda araç kanala erişemez.</p>
+
+ <h3 id="iletisim">İletişim ve değişiklikler</h3>
+ <p>Bu politika hakkındaki sorular için <a href="https://www.youtube.com/@yildizfisiltisitr">Yıldız Fısıltısı YouTube kanalı</a> üzerinden kanal sahibine ulaşabilirsiniz. Politika değişirse bu sayfa güncellenir ve üstteki yürürlük tarihi değişir.</p>
+</div></section>
+
+<section class="band" id="en" lang="en"><div class="in">
+ <h2>Privacy policy (English)</h2>
+ <p class="meta">Effective date: 14 December 2026</p>
+ <p><strong>What this app is.</strong> This tool is used solely by the owner of the Yıldız Fısıltısı YouTube channel (horoscope and dream-interpretation Shorts) to manage that one channel. It uses <strong>YouTube API Services</strong> to upload the owner's videos and thumbnails, edit titles, descriptions, tags, playlists and the channel description, reply to comments on the channel's own videos, and read the channel's own public statistics and comments. It is not offered to the public and does not connect to anyone else's account. By using this tool you agree to be bound by the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> for how Google handles data.</p>
+ <p><strong>Data accessed.</strong> OAuth scopes <code>https://www.googleapis.com/auth/youtube</code> (upload and manage the channel's own videos, playlists and channel metadata; reply to comments) and <code>https://www.googleapis.com/auth/youtube.readonly</code> (read channel information, the channel's own video statistics and comments). No access to payment data, email, contacts, other channels' private data, or viewers' personal information.</p>
+ <p><strong>How it is used.</strong> To publish videos and keep their metadata accurate, to review the channel's own aggregate statistics, and to read and answer viewer comments and topic requests. YouTube data is never used for advertising, profiling, credit decisions or training AI models.</p>
+ <p><strong>Storage and security.</strong> Access and refresh tokens are kept only in the channel owner's private working environment, in files readable only by the owner; the client secret is held in the environment's encrypted secret settings, never in code, backups or documents. Aggregate statistics and topic notes derived from comments contain no personal data, are kept in the owner's private production panel for at most 12 months, then deleted. When access is revoked or the tool is retired, stored tokens are deleted within 7 days, and data obtained from YouTube API Services is refreshed or deleted within the periods required by YouTube's developer policies.</p>
+ <p><strong>Sharing.</strong> YouTube data is not sold, rented or shared with third parties, except where required by law. The tool sends data to no service other than Google/YouTube.</p>
+ <p><strong>Limited Use.</strong> This app's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+ <p><strong>Cookies.</strong> This page and the tool use no cookies or tracking code.</p>
+ <p><strong>Revoking access.</strong> You can revoke the tool's access at any time at <a href="https://myaccount.google.com/connections">Google Account → Third-party connections</a> (also <a href="https://security.google.com/settings/security/permissions">security.google.com/settings/security/permissions</a>).</p>
+ <p><strong>Contact and changes.</strong> Questions can be sent to the channel owner via the <a href="https://www.youtube.com/@yildizfisiltisitr">Yıldız Fısıltısı YouTube channel</a>. If this policy changes, this page and its effective date will be updated.</p>
+</div></section>
+</main>
+
+<footer class="band"><div class="in"><p class="meta">Yıldız Fısıltısı · <a href="/gizlilik/">Gizlilik politikası</a> · <a href="/sartlar/">Kullanım şartları</a> · içerikler eğlence amaçlıdır, seslendirmeler yapay zekâ sesidir.</p></div></footer>
+</body>
+</html>

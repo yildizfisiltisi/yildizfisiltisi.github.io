@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yıldız Fısıltısı</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121735;--deep:#0b0f26;--ink:#eef0fb;--soft:#c3c7e6;--lila:#b8a4f4;--pink:#f4a9cc;--line:#2c3466}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+header{background:linear-gradient(180deg,var(--deep),var(--bg))}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:260px}}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .5em}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px;margin-top:1.6em;color:var(--lila)}
+p,li{max-width:68ch;color:var(--soft)}
+strong{color:var(--ink)}
+a{color:var(--pink)}a:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+.lead{font-size:clamp(17px,1.6vw,19px);color:var(--ink)}
+.meta{font-size:14px;color:var(--soft)}
+nav.scroll{display:flex;gap:10px;overflow-x:auto;padding:14px max(5vw,16px);background:var(--deep);border-block:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);padding:10px 16px;border-radius:999px;border:1px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+nav.scroll a:hover{border-color:var(--lila)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2px;margin-top:28px;background:var(--line);border-radius:14px;overflow:hidden}
+.facts div{background:var(--deep);padding:18px 20px}
+.facts b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--lila);margin-bottom:4px}
+.facts span{font-size:15px;color:var(--soft)}
+.alt{background:var(--deep)}
+.scope{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:12px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+th{color:var(--ink)}td{color:var(--soft)}
+code{overflow-wrap:anywhere;color:var(--ink);font-size:14px}
+footer{background:var(--deep);border-top:1px solid var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll" aria-label="Site"><a href="/">Ana sayfa</a><a href="/gizlilik/">Gizlilik politikası</a><a href="/sartlar/">Kullanım şartları</a><a href="https://www.youtube.com/@yildizfisiltisitr">YouTube kanalı</a></nav>
+<main><section class="band" style="background:linear-gradient(180deg,var(--deep),var(--bg))"><div class="in">
+<p class="meta">Yıldız Fısıltısı</p>
+<h1>Burç yorumları ve rüya tabirleri, kısa ve öz</h1>
+<p class="lead">Yıldız Fısıltısı, burç yorumları ve rüya tabirleri üzerine kısa videolar (YouTube Shorts) yayınlayan bir YouTube kanalıdır: <a href="https://www.youtube.com/@yildizfisiltisitr">youtube.com/@yildizfisiltisitr</a>.</p>
+</div></section>
+<section class="band" id="uygulama"><div class="in">
+<h2>Yıldız Fısıltısı yayın aracı ne işe yarar</h2>
+<p>Yıldız Fısıltısı yayın aracı, kanal sahibinin <strong>yalnızca kendi YouTube kanalını</strong> yönetmek için kullandığı özel bir araçtır. Google hesabıyla giriş yapılır (OAuth 2.0) ve YouTube Data API üzerinden şu işleri yapar:</p>
+<ul>
+<li>Kanal sahibinin hazırladığı videoları ve kapaklarını kanala yüklemek.</li>
+<li>Video başlığı, açıklaması, etiketleri, oynatma listeleri ve kanal açıklamasını düzenlemek.</li>
+<li>Kanalın kendi videolarının herkese açık istatistiklerini (izlenme, beğeni, yorum sayısı) okumak.</li>
+<li>Kanalın kendi videolarına gelen yorumları okumak ve yanıtlamak.</li>
+</ul>
+<p>Araç halka açık değildir; başka kişilerin hesaplarına bağlanmaz ve başka kullanıcıların verisini toplamaz. YouTube verisi satılmaz, paylaşılmaz, reklam için kullanılmaz. Ayrıntılar: <a href="/gizlilik/">Gizlilik politikası</a> · <a href="/sartlar/">Kullanım şartları</a>.</p>
+</div></section>
+<section class="band alt" id="en" lang="en"><div class="in">
+<h2>About this app (English)</h2>
+<p><strong>Yıldız Fısıltısı publishing tool</strong> is a private tool used only by the owner of the Yıldız Fısıltısı YouTube channel (horoscope and dream-interpretation Shorts) to manage <strong>that one channel</strong>. After the owner signs in with Google (OAuth 2.0), it uses the YouTube Data API to:</p>
+<ul>
+<li>upload the owner's own videos and thumbnails to the channel;</li>
+<li>edit video titles, descriptions, tags, playlists and the channel description;</li>
+<li>read the channel's own public video statistics (views, likes, comment counts);</li>
+<li>read and reply to comments on the channel's own videos.</li>
+</ul>
+<p>It is not offered to the public, does not connect to anyone else's account, and does not sell, share or use YouTube data for advertising. See the <a href="/gizlilik/#en">Privacy policy</a> and <a href="/sartlar/#en">Terms of service</a>.</p>
+</div></section></main>
+<footer class="band"><div class="in"><p class="meta">Yıldız Fısıltısı · <a href="/gizlilik/">Gizlilik politikası</a> · <a href="/sartlar/">Kullanım şartları</a> · içerikler eğlence amaçlıdır, seslendirmeler yapay zekâ sesidir.</p></div></footer>
+</body>
+</html>
