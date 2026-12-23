@@ -1,7 +1,7 @@
 import { createChart, LineSeries, AreaSeries, CandlestickSeries, createSeriesMarkers } from './vendor/lightweight-charts.js';
 import * as E from './engine.js';
 import { BYSYM, MARKET_NAME } from './universe.js';
-import { feed, refresh, stream, deepCrypto } from './feeds.js';
+import { feed, refresh, stream, deepCrypto, pollCrypto } from './feeds.js';
 
 const $ = id => document.getElementById(id), now = () => Math.floor(Date.now() / 1000);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -69,7 +69,7 @@ function rRun() {
 }
 const tradesTable = t => t.length ? `<table><thead><tr><th>Varlık</th><th class="opt">Alış</th><th>Satış</th><th class="opt">Neden</th><th class="n">Kâr/zarar</th></tr></thead><tbody>${[...t].reverse().slice(0, 100).map(x => `<tr><td><b>${code(x.s)}</b><small>${tl(x.paid)}</small></td><td class="opt">${price(x.in, x.m)}<small>${dhm(x.t0)}</small></td><td>${price(x.out, x.m)}<small>${dhm(x.t1)}</small></td><td class="opt">${esc(x.why1)}</td><td class="n ${cls(x.pnl)}">${stl(x.pnl)}<small>${pct(x.pnl / x.paid)}</small></td></tr>`).join('')}</tbody></table>` : '<p class="empty">Henüz satış yapılmadı.</p>';
 function rScan() {
-  $('scan').innerHTML = table.length ? `<table><thead><tr><th>Varlık</th><th class="n">Fiyat</th><th class="n">Puan</th><th class="n opt">Trend</th><th class="n opt">İvme</th><th class="n opt">Haber</th><th>Karar</th></tr></thead><tbody>${table.map(w => { const u = BYSYM[w.s], z = x => x == null ? '–' : score(x); return `<tr data-s="${w.s}"><td><button class="lnk" data-s="${w.s}">${u.code}</button><small>${esc(u.name)}</small></td><td class="n">${price(w.price, u.m)}</td><td class="n"><b>${score(w.score)}</b></td><td class="n opt">${z(w.trend)}</td><td class="n opt">${z(w.mom)}</td><td class="n opt">${z(w.news)}</td><td>${esc(w.why)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">Veri bekleniyor.</p>';
+  $('scan').innerHTML = table.length ? `<table><thead><tr><th>Varlık</th><th class="n">Fiyat</th><th class="n">Puan</th><th class="n opt">Trend</th><th class="n opt">İvme</th><th class="n opt">Son 5 dk</th><th class="n opt">Haber</th><th>Karar</th></tr></thead><tbody>${table.map(w => { const u = BYSYM[w.s], z = x => x == null ? '–' : score(x); return `<tr data-s="${w.s}"><td><button class="lnk" data-s="${w.s}">${u.code}</button><small>${esc(u.name)}</small></td><td class="n">${price(w.price, u.m)}</td><td class="n"><b>${score(w.score)}</b></td><td class="n opt">${z(w.trend)}</td><td class="n opt">${z(w.mom)}</td><td class="n opt ${w.flash > 0 ? 'up' : w.flash < 0 ? 'down' : ''}">${w.flash == null ? '–' : pct(w.flash)}</td><td class="n opt">${z(w.news)}</td><td>${esc(w.why)}</td></tr>`; }).join('')}</tbody></table>` : '<p class="empty">Veri bekleniyor.</p>';
   const n = feed.live?.news ?? [];
   $('news').innerHTML = n.length ? n.slice(0, 80).map(x => `<li><a href="${esc(/^https:/.test(x.url) ? x.url : '#')}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a><small>${x.s > 0 ? '<span class="up">▲ olumlu</span>, ' : x.s < 0 ? '<span class="down">▼ olumsuz</span>, ' : ''}${esc(x.src)}, ${dhm(x.t)}${x.syms.length ? ', ' + x.syms.map(code).join(' ') : ''}</small></li>`).join('') : '<li class="empty">Haber verisi henüz gelmedi.</li>';
 }
@@ -87,6 +87,18 @@ function preview() { // simülasyon başlamadan da puan tablosu dolsun
   const r = E.newRun({ capital: 1e6, profile: 'low', markets: ['BIST', 'US', 'CRYPTO'], t: now() - 1 }); table = E.step(r, feed.data, now(), ctx()).map(x => ({ ...x, why: x.why === 'alındı' || x.why === 'pozisyon sınırı dolu' ? 'alıma uygun' : x.why }));
 }
 
+// ---- karar: eldeki en taze fiyatlarla ----
+function decide() {
+  if (!Object.keys(feed.data.sym).length) return;
+  const r = E.step(run, feed.data, now(), ctx()); if (!r.length) return;
+  table = r; const top = r.find(x => x.why !== 'elde'), last = run.log.at(-1);
+  const e = { t: now(), k: 'scan', msg: `${r.length} varlık tarandı.` + (top ? ` En yüksek puan ${code(top.s)} ${score(top.score)}: ${top.why}.` : '') };
+  if (last?.k === 'scan') run.log[run.log.length - 1] = e; else run.log.push(e);
+}
+const can = () => run && leader && ready && !busy && !run.ended && now() - run.lastT < 2 * E.BAR;
+// Kripto için hızlı döngü: 10 saniyede bir yeniden karar
+setInterval(async () => { if (!can()) return; try { await pollCrypto(); if (can()) { decide(); save(); rRun(); rScan(); } } catch { /* dakikalık tarama yeniden dener */ } }, 10000);
+
 // ---- dakikalık döngü ----
 async function scan(first) {
   if (busy) return; busy = true;
@@ -102,25 +114,19 @@ async function scan(first) {
         E.replay(run, feed.data, t - E.BAR, { news: feed.live?.news, fund: feed.fund });
         away = `Siz yokken geçen ${gap > 5400 ? Math.round(gap / 3600) + ' saat' : Math.round(gap / 60) + ' dakika'} gerçek fiyatlarla tamamlandı: ${run.log.filter(l => l.k === 'buy').length - n0} alış, ${run.trades.length - a} satış.`;
       }
-      const usable = Object.keys(feed.data.sym).length;
-      const r = usable ? E.step(run, feed.data, now(), ctx()) : [];
-      if (r.length) {
-        table = r; const top = r.find(x => x.why !== 'elde'), last = run.log.at(-1);
-        const msg = `${r.length} varlık tarandı.` + (top ? ` En yüksek puan ${code(top.s)} ${score(top.score)}: ${top.why}.` : '');
-        if (last?.k === 'scan') run.log[run.log.length - 1] = { t: now(), k: 'scan', msg }; else run.log.push({ t: now(), k: 'scan', msg });
-      }
+      decide();
       save();
     } else preview();
     ready = true; $('start').disabled = !Object.keys(feed.data.sym).length; $('start').textContent = $('start').disabled ? 'Fiyat verisine ulaşılamıyor' : 'Simülasyonu başlat';
   } catch (e) { console.error(e); away = 'Tarama sırasında hata oluştu, bir dakika sonra yeniden denenecek: ' + e.message; }
   finally { busy = false; nextAt = Date.now() + 60000; rStatus(); rRun(); rScan(); banner(); }
 }
-setInterval(() => { if (Date.now() >= nextAt && nextAt) { nextAt = 0; scan(); } $('next').textContent = nextAt ? `Sonraki tarama ${Math.max(0, Math.ceil((nextAt - Date.now()) / 1000))} sn` : 'Taranıyor…'; }, 1000);
+setInterval(() => { if (Date.now() >= nextAt && nextAt) { nextAt = 0; scan(); } $('next').textContent = nextAt ? `Hisse ve haber ${Math.max(0, Math.ceil((nextAt - Date.now()) / 1000))} sn sonra yenilenecek` : 'Taranıyor…'; }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() > nextAt) scan(); });
 
 // ---- kurulum ----
 const form = () => {
-  const fees = structuredClone(E.FEES); fees.BIST.pct = +$('fBIST').value / 100; fees.US.fixUsd = +$('fUS').value; fees.CRYPTO.pct = +$('fCRYPTO').value / 100;
+  const fees = structuredClone(E.FEES); fees.BIST.pct = +$('fBIST').value / 100; fees.US.fixUsd = +$('fUS').value; fees.US.pct = +$('fFX').value / 100; fees.CRYPTO.pct = +$('fCRYPTO').value / 100;
   return { capital: +$('capital').value, profile: document.querySelector('[name=profile]:checked').value, often: document.querySelector('[name=often]:checked').value === '1', markets: [...document.querySelectorAll('[name=market]:checked')].map(x => x.value), fees };
 };
 const note = () => { const f = form(), p = E.PROFILES[f.profile]; $('riskNote').textContent = `Bir işlemde hedeflenen en fazla kayıp %${nf(p.risk * 100, 1)}. Gün içinde %${nf(p.dayLoss * 100, 1)} kayıpta alım durur, zirveden %${nf(p.maxDD * 100, 0)} kayıpta her şey satılır. ${f.often ? 'Sık mod daha çok işlem yapar; kripto testinde kazancı belirgin biçimde düşürdü.' : 'Seçici mod yalnız güçlü sinyalde alır; günlerce hiç işlem yapmayabilir.'}`; };
@@ -173,7 +179,7 @@ function detail(s) {
   if (run) { const m = run.trades.filter(x => x.s === s).flatMap(x => [mk1(x.t0, 1), mk1(x.t1, 0)]); if (run.pos[s]) m.push(mk1(run.pos[s].t, 1)); createSeriesMarkers(S, m.filter(x => x.time > T(bars[0][0])).sort((a, b) => a.time - b.time)); }
   dC.timeScale().setVisibleLogicalRange({ from: bars.length - 130, to: bars.length + 3 });
   const f = feed.fund[s], z = x => x == null ? 'veri yok' : score(x);
-  $('dBody').innerHTML = (w ? `<dl class="stats">${[['Toplam puan', score(w.score)], ['Alım eşiği', score(w.need)], ['Günlük trend', z(w.trend)], ['Kısa vadeli ivme', z(w.mom)], ['Zamanlama', z(w.timing)], ['Haber', z(w.news)], ['Şirket', z(w.fund)], ['RSI', Math.round(w.rsi)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p style="margin-top:12px">Karar: <b>${esc(w.why)}</b></p>` : '') + (f ? `<p class="soft">${[['F/K', f.pe], ['Özsermaye kârlılığı %', f.roe], ['Borç/özsermaye', f.de], ['Yıllık gelir artışı %', f.rg]].filter(x => x[1] != null).map(([a, b]) => `${a}: ${nf(b, 1)}`).join(', ')}</p>` : '');
+  $('dBody').innerHTML = (w ? `<dl class="stats">${[['Toplam puan', score(w.score)], ['Alım eşiği', score(w.need)], ['Günlük trend', z(w.trend)], ['Kısa vadeli ivme', z(w.mom)], ['Zamanlama', z(w.timing)], ['Haber', z(w.news)], ['Şirket', z(w.fund)], ['RSI', Math.round(w.rsi)], ['Son 5 dakika', w.flash == null ? 'veri yok' : pct(w.flash)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p style="margin-top:12px">Karar: <b>${esc(w.why)}</b></p>` : '') + (f ? `<p class="soft">${[['F/K', f.pe], ['Özsermaye kârlılığı %', f.roe], ['Borç/özsermaye', f.de], ['Yıllık gelir artışı %', f.rg]].filter(x => x[1] != null).map(([a, b]) => `${a}: ${nf(b, 1)}`).join(', ')}</p>` : '');
 }
 document.querySelector('main').addEventListener('click', e => { const x = e.target.closest('[data-s]'); if (x) detail(x.dataset.s); });
 $('dClose').addEventListener('click', () => $('detail').close());
@@ -183,4 +189,4 @@ const lead = () => { leader = true; if (run) run = load(KEY) ?? run; if (ready) 
 const got = await new Promise(r => { if (!navigator.locks) return r(true); navigator.locks.request('borsa-pilotu', { ifAvailable: true }, l => { r(!!l); return l ? new Promise(() => {}) : undefined; }); });
 if (got) leader = true; else navigator.locks.request('borsa-pilotu', () => { lead(); return new Promise(() => {}); });
 rRun(); rStatus(); scan(true);
-let lastPaint = 0; stream(() => { if (run && Date.now() - lastPaint > 1000) { lastPaint = Date.now(); rEq(); } });
+let lastPaint = 0; stream((s, p) => { if (can() && run.pos[s] && p <= run.pos[s].stop) { decide(); save(); rRun(); rScan(); } if (run && Date.now() - lastPaint > 1000) { lastPaint = Date.now(); rEq(); } });

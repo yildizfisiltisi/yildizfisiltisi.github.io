@@ -24,7 +24,7 @@
     <p id="banner" class="banner" hidden></p>
     <form id="setup" class="panel setup">
       <h1>Simülasyonu kur</h1>
-      <p class="soft">Sistem gerçek fiyatlarla, sanal parayla kendi alıp satar. Dakikada bir tarar.</p>
+      <p class="soft">Sistem gerçek fiyatlarla, sanal parayla kendi alıp satar. Kriptoda 10 saniyede bir, hisselerde dakikada bir yeniden karar verir.</p>
       <div class="fields">
         <label class="field">Başlangıç parası (TL)<input id="capital" type="number" inputmode="numeric" min="500" max="100000000" step="any" value="5000" required></label>
         <fieldset><legend>Risk</legend><div class="seg">
@@ -44,9 +44,10 @@
         <div class="fields fees">
           <label class="field">BIST komisyonu (%)<input id="fBIST" type="number" min="0" max="5" step="any" value="0"></label>
           <label class="field">ABD, emir başı (dolar)<input id="fUS" type="number" min="0" max="50" step="any" value="1.5"></label>
+          <label class="field">Dolar çevirme farkı (%)<input id="fFX" type="number" min="0" max="5" step="any" value="0.2"></label>
           <label class="field">Kripto komisyonu (%)<input id="fCRYPTO" type="number" min="0" max="5" step="any" value="0.15"></label>
         </div>
-        <p class="soft">BIST ve kripto oranları Midas'ın yayımladığı ücretlere göredir. ABD ücreti varsayımdır; kendi hesabınızdakini yazın. Alış-satış farkı ayrıca hesaba katılır.</p>
+        <p class="soft">Midas'ın Aralık 2026'da yayımladığı ücretler: Borsa İstanbul komisyonsuz, ABD'de emir başı 1,5 dolar, kriptoda %0,15. Dolar çevirme farkını Midas yayımlamıyor; %0,2 bizim varsayımımızdır. Piyasadaki alış-satış farkı ayrıca hesaba katılır, vergi katılmaz.</p>
       </details>
       <button class="primary" id="start" type="submit" disabled>Veriler yükleniyor…</button>
     </form>

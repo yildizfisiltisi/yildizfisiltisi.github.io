@@ -7,10 +7,12 @@ export const PROFILES = {
   mid:  { name: 'Dengeli',     risk: 0.008, cap: 0.25, maxPos: 5, entry: 0.60, dayLoss: 0.025, maxDD: 0.10 },
   high: { name: 'Yüksek risk', risk: 0.016, cap: 0.34, maxPos: 4, entry: 0.54, dayLoss: 0.05,  maxDD: 0.20 },
 };
+// Midas'ın Aralık 2026'da yayımladığı ücretler: BIST komisyonsuz, ABD emir başı 1,5 $, kripto %0,15 (ilk kademe).
+// ABD pct: TL-dolar çevirme farkı için VARSAYIM (Midas oranı yayımlamıyor).
 // Oran: işlem tutarının yüzdesi. fixUsd: emir başı sabit ücret. slip: alış-satış farkı + kayma varsayımı.
 export const FEES = {
   BIST:   { pct: 0,      fixUsd: 0,   slip: 0.0010 },
-  US:     { pct: 0,      fixUsd: 1.5, slip: 0.0003 },
+  US:     { pct: 0.002,  fixUsd: 1.5, slip: 0.0003 },
   CRYPTO: { pct: 0.0015, fixUsd: 0,   slip: 0.0008 },
 };
 export const RULES = { stopAtr: 10, trailAtr: 20, exitScore: -0.08, coolWin: 4 * 3600, coolLoss: 12 * 3600, maxHold: 10 * 86400, minTL: 200, costGate: 3 };
@@ -81,11 +83,12 @@ export function view(p, t, ctx) {
   const mom = i < 80 ? cross : clamp(cross * 0.6 + clamp((price - p.c[i - 26]) / (atr * 5)) * 0.4);
   const r = q ? q.rsi : p.rsi[i], surge = i >= 40 && p.va[i] > 0 ? p.v[i] / p.va[i] : 1;
   const timing = clamp((r > 74 ? -0.8 : r > 66 ? -0.2 : r >= 45 ? 0.5 : r >= 32 ? 0 : -0.3) + (surge > 1.8 ? (p.c[i] > p.o[i] ? 0.4 : -0.4) : 0));
+  const flash = live && p.past5 > 0 ? price / p.past5 - 1 : null; // son ~5 dakikadaki anlık değişim
   const news = ctx.news ? newsFor(ctx.news, p.meta.s, t) : null;
   const fund = ctx.fund ? fundScore(ctx.fund[p.meta.s]) : null;
   let s = 0, w = 0;
   for (const [x, k] of [[trend, 0.35], [mom, 0.30], [timing, 0.10], [news, 0.13], [fund, 0.12]]) if (x != null) { s += x * k; w += k; }
-  return { i, price, pt, atr, rsi: r, trend, mom, timing, news, fund, score: s / w, fresh: t - pt <= (ctx.live ? 45 * 60 : BAR) };
+  return { i, price, pt, atr, flash, rsi: r, trend, mom, timing, news, fund, score: s / w, fresh: t - pt <= (ctx.live ? 45 * 60 : BAR) };
 }
 
 const local = (t, tz) => { const p = {}; for (const x of fmt[tz].formatToParts(new Date(t * 1000))) p[x.type] = x.value; return p; };
@@ -208,6 +211,7 @@ function gate(run, data, p, w, row, t, P, eq) {
   if (w.score < row.need) return 'puan yetersiz';
   if ((w.trend ?? 0) <= 0) return 'uzun vadeli trend zayıf';
   if (w.mom <= 0) return 'kısa vadeli ivme yok';
+  if (w.flash < 0) return 'şu an düşüyor'; // geçmiş testte: düşerken almamak az da olsa iyi, ani düşüşte satmak kötü sonuç verdi
   if (w.rsi > 74) return 'aşırı alınmış';
   if (w.news != null && w.news < -0.4) return 'olumsuz haber';
   const tl = size(run, w, P, eq, row.regime), f = run.fees[m], fx = fxAt(data, t);

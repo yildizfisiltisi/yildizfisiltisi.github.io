@@ -10,7 +10,7 @@ const WS = ['wss://data-stream.binance.vision/stream', 'wss://stream.binance.com
 const CR = UNIVERSE.filter(u => u.m === 'CRYPTO');
 const nowS = () => Math.floor(Date.now() / 1000);
 
-export const feed = { hist: null, live: null, bars: {}, daily: {}, data: { sym: {}, index: {}, fx: null }, fund: {}, q: {}, status: { crypto: 'bekliyor', stock: 'bekliyor', news: 'bekliyor', stockT: 0, newsT: 0 } };
+export const feed = { hist: null, live: null, bars: {}, daily: {}, data: { sym: {}, index: {}, fx: null }, fund: {}, q: {}, past5: {}, wsT: 0, status: { crypto: 'bekliyor', stock: 'bekliyor', news: 'bekliyor', stockT: 0, newsT: 0 } };
 
 async function json(url, ms = 25000) { const r = await fetch(url, { signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
 let bn = 0;
@@ -23,7 +23,7 @@ function merge(a = [], b = []) { if (!b.length) return a; const f = b[0][0]; ret
 function rebuild(s) {
   const meta = BYSYM[s] ?? { s, code: s, m: 'MACRO' }, q = feed.q[s], b = feed.bars[s] ?? [], d = feed.daily[s] ?? []; if (!q && (!b.length || !d.length)) return;
   const live = q ? { p: q.p, t: q.pt } : feed.data.sym[s]?.live, end = q ? q.pt : nowS(), p = prepare(meta, b.filter(x => x[0] + BAR <= end), d);
-  p.live = live; p.q = q?.q;
+  p.live = live; p.q = q?.q; p.past5 = q ? q.p5 : feed.past5[s];
   if (BYSYM[s]) feed.data.sym[s] = p;
   if (s === 'USDTRY=X') feed.data.fx = p;
   if (s === 'XU100.IS') feed.data.index.BIST = p;
@@ -39,7 +39,7 @@ async function crypto(first) {
       const have = feed.bars[u.s], gap = have ? Math.ceil((nowS() - have.at(-1)[0]) / BAR) + 2 : 1000;
       const jobs = [binance(`klines?symbol=${u.s}&interval=15m&limit=${Math.min(1000, gap)}`)];
       if (first || !feed.daily[u.s] || nowS() - feed.daily[u.s].at(-1)[0] > 86400) jobs.push(binance(`klines?symbol=${u.s}&interval=1d&limit=365`));
-      const [b, d] = await Promise.all(jobs);
+      const [b, d] = await Promise.all(jobs); const m = await binance(`klines?symbol=${u.s}&interval=1m&limit=6`).catch(() => null); feed.past5[u.s] = m?.length === 6 ? +m[0][4] : null;
       feed.bars[u.s] = merge(have, kl(b)); if (d) feed.daily[u.s] = kl(d).map(x => [x[0], x[4]]);
       rebuild(u.s); tick(u.s, feed.bars[u.s].at(-1)[4], nowS()); ok++;
     } catch (e) { err = e; }
@@ -70,8 +70,13 @@ export async function refresh(first) { await Promise.all([crypto(first), archive
 let wsn = 0;
 export function stream(onTick) {
   const w = new WebSocket(WS[wsn++ % WS.length] + '?streams=' + CR.map(u => u.s.toLowerCase() + '@miniTicker').join('/'));
-  w.onmessage = e => { const d = JSON.parse(e.data).data; if (!d) return; tick(d.s, +d.c, Math.floor(d.E / 1000)); onTick(d.s, +d.c); };
+  w.onmessage = e => { const d = JSON.parse(e.data).data; if (!d) return; feed.wsT = nowS(); tick(d.s, +d.c, Math.floor(d.E / 1000)); onTick(d.s, +d.c); };
   w.onclose = () => setTimeout(() => stream(onTick), 5000);
+}
+/** Anlık akış kesilirse tek istekle son fiyatları al */
+export async function pollCrypto() {
+  if (nowS() - feed.wsT < 15) return;
+  for (const x of await binance('ticker/price?symbols=' + encodeURIComponent(JSON.stringify(CR.map(u => u.s))))) tick(x.symbol, +x.price, nowS());
 }
 /** Kapalı kalınan süre / geçmiş test için eski kripto mumlarını tamamla */
 export async function deepCrypto(from) {
