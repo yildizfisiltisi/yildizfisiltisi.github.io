@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Borsa Pilotu: canlı al-sat simülasyonu</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M6 21l7-7 5 4 8-9' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Borsa Pilotu</b><span class="tag">Simülasyon, gerçek para yok</span></div>
+  <div class="status" id="status" aria-live="off"></div>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="live" aria-selected="true">Canlı</button>
+  <button role="tab" data-tab="test" aria-selected="false">Geçmiş test</button>
+  <button role="tab" data-tab="runs" aria-selected="false">Denemeler</button>
+</nav>
+<main>
+  <section id="tab-live">
+    <p id="banner" class="banner" hidden></p>
+    <form id="setup" class="panel setup">
+      <h1>Simülasyonu kur</h1>
+      <p class="soft">Sistem gerçek fiyatlarla, sanal parayla kendi alıp satar. Dakikada bir tarar.</p>
+      <div class="fields">
+        <label class="field">Başlangıç parası (TL)<input id="capital" type="number" inputmode="numeric" min="500" max="100000000" step="any" value="5000" required></label>
+        <fieldset><legend>Risk</legend><div class="seg">
+          <label><input type="radio" name="profile" value="low" checked><span>Düşük</span></label>
+          <label><input type="radio" name="profile" value="mid"><span>Dengeli</span></label>
+          <label><input type="radio" name="profile" value="high"><span>Yüksek</span></label></div></fieldset>
+        <fieldset><legend>Piyasalar</legend><div class="checks">
+          <label><input type="checkbox" name="market" value="BIST" checked> Borsa İstanbul</label>
+          <label><input type="checkbox" name="market" value="US" checked> ABD</label>
+          <label><input type="checkbox" name="market" value="CRYPTO" checked> Kripto</label></div></fieldset>
+      </div>
+      <p id="riskNote" class="soft"></p>
+      <details><summary>İşlem ücretleri</summary>
+        <div class="fields fees">
+          <label class="field">BIST komisyonu (%)<input id="fBIST" type="number" min="0" max="5" step="any" value="0"></label>
+          <label class="field">ABD, emir başı (dolar)<input id="fUS" type="number" min="0" max="50" step="any" value="1.5"></label>
+          <label class="field">Kripto komisyonu (%)<input id="fCRYPTO" type="number" min="0" max="5" step="any" value="0.15"></label>
+        </div>
+        <p class="soft">BIST ve kripto oranları Midas'ın yayımladığı ücretlere göredir. ABD ücreti varsayımdır; kendi hesabınızdakini yazın. Alış-satış farkı ayrıca hesaba katılır.</p>
+      </details>
+      <button class="primary" id="start" type="submit" disabled>Veriler yükleniyor…</button>
+    </form>
+
+    <div id="dash" hidden>
+      <div class="hero panel">
+        <div class="heroTop">
+          <div><div class="lbl">Toplam değer</div><div class="big" id="eq"></div><div class="pl" id="pl"></div></div>
+          <div class="ctl"><span id="next" class="soft"></span><button id="stop" class="ghost">Bitir ve kaydet</button></div>
+        </div>
+        <div id="eqChart" class="chart" role="img" aria-label="Toplam değerin zaman içindeki grafiği"></div>
+        <dl class="stats" id="stats"></dl>
+      </div>
+      <div class="cols">
+        <div class="panel"><h2>Elde tutulanlar</h2><div id="positions"></div></div>
+        <div class="panel"><h2>Sistemin hareketleri</h2><ol id="log" class="log" aria-live="polite"></ol></div>
+      </div>
+      <div class="panel"><h2>Kapanan işlemler</h2><div id="trades"></div></div>
+    </div>
+
+    <div class="cols wideLeft">
+      <div class="panel"><h2>Taranan varlıklar</h2>
+        <p class="soft">Puan −100 ile +100 arasıdır. Ayrıntı ve grafik için satıra dokunun.</p>
+        <div id="scan"></div></div>
+      <div class="panel"><h2>Haberler</h2>
+        <p class="soft">Başlıklar kelime listesiyle olumlu veya olumsuz diye işaretlenir. Yanılabilir.</p>
+        <ul id="news" class="news"></ul></div>
+    </div>
+  </section>
+
+  <section id="tab-test" hidden>
+    <div class="panel"><h1>Geçmiş test</h1>
+      <p class="soft">Aynı karar motorunu son haftaların gerçek fiyatları üzerinde çalıştırır. Haber ve şirket verisi geçmişe dönük bulunmadığı için bu testte kullanılmaz. Geçmiş sonuç geleceği garanti etmez.</p>
+      <div class="fields"><label class="field">Süre<select id="btDays"><option value="7">Son 7 gün</option><option value="14">Son 14 gün</option><option value="30" selected>Son 30 gün</option><option value="45">Son 45 gün</option></select></label>
+      <button class="primary" id="btRun">Üç risk seviyesini karşılaştır</button></div>
+      <p class="soft">Para, piyasa ve ücretler Canlı sekmesindeki kurulum formundan alınır.</p>
+      <p id="btMsg" class="soft" aria-live="polite"></p>
+      <div id="btLegend" class="legend"></div><div id="btChart" class="chart" hidden role="img" aria-label="Risk seviyelerine göre geçmiş test sonuçları"></div>
+      <div id="btOut"></div></div>
+  </section>
+
+  <section id="tab-runs" hidden><div class="panel"><h1>Denemeler</h1><p class="soft">Bitirdiğiniz simülasyonlar bu tarayıcıda saklanır.</p><div id="runs"></div></div></section>
+</main>
+<footer><p>Midas'ın dışarıya açık bir API'si bulunamadığı için bu sayfa Midas hesabına bağlı değildir ve gerçek emir göndermez. Kripto fiyatları Binance'ten anlık gelir. Hisse fiyatları ve şirket verileri TradingView'den alınır ve 15 dakika gecikir. Haberler Google Haberler'den, uzun hisse geçmişi Yahoo Finance'ten derlenir. Yatırım tavsiyesi değildir.</p><p>Grafikler: <a href="https://www.tradingview.com/" rel="noopener">TradingView</a> Lightweight Charts™</p></footer>
+<dialog id="detail"><div class="dhead"><h2 id="dTitle"></h2><button class="ghost" id="dClose">Kapat</button></div><div id="dChart" class="chart"></div><div id="dBody"></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

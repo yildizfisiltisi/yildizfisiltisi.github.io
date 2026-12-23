@@ -1,0 +1,36 @@
+name: Borsa verisi
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+  push: { branches: ['claude/kind-dirac-gkc9sc'], paths: ['borsa/bot/**', '.github/workflows/borsa-veri.yml'] }
+permissions: { contents: write }
+concurrency: { group: borsa-veri, cancel-in-progress: false }
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node borsa/bot/test.js
+      - name: Önceki veriyi al
+        run: |
+          mkdir -p veri
+          if git fetch --depth 1 origin borsa-veri; then git archive FETCH_HEAD | tar x -C veri; fi
+      - name: Topla
+        run: node borsa/bot/collect.js veri
+      - name: Geçmiş test
+        if: github.event_name != 'schedule'
+        run: node borsa/bot/backtest.js veri/hist.json
+      - name: Yayınla
+        # Yalnız main'den çalışınca veri dalına yazar. Tek commit tutulur, depo şişmez.
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd veri
+          git init -q -b borsa-veri
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Borsa verisi"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" borsa-veri
