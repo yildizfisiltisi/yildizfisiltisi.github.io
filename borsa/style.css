@@ -35,3 +35,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;colo
 dialog{border:0;border-radius:12px;background:var(--surface);color:var(--ink);width:min(760px,calc(100vw - 24px));padding:18px;max-height:92dvh}dialog::backdrop{background:#0009}.dhead{display:flex;justify-content:space-between;align-items:start;gap:12px}
 footer{padding-block:20px 40px;color:var(--soft);font-size:14px}footer a{color:inherit}
 @media(max-width:560px){.opt{display:none}.panel{padding:14px}.chart{height:210px}}
+.now{margin:14px 0 10px;font-weight:500}.seg{width:max-content;max-width:100%}.small span{min-height:36px;padding:0 12px;font-size:14px}.setup .checks{margin-bottom:6px}
+td[data-p]{transition:color .6s}td.fu{color:var(--up);transition:none}td.fd{color:var(--down);transition:none}
+@media(max-width:560px){.seg span{padding:0 11px}}

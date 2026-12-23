@@ -24,40 +24,35 @@
     <p id="banner" class="banner" hidden></p>
     <form id="setup" class="panel setup">
       <h1>Simülasyonu kur</h1>
-      <p class="soft">Sistem gerçek fiyatlarla, sanal parayla kendi alıp satar. Kriptoda 10 saniyede bir, hisselerde dakikada bir yeniden karar verir.</p>
+      <p class="soft">Binance'in anlık fiyatlarıyla, sanal parayla çalışır. Alış o anki satıcı fiyatından, satış o anki alıcı fiyatından yapılır, komisyon düşülür.</p>
       <div class="fields">
-        <label class="field">Başlangıç parası (TL)<input id="capital" type="number" inputmode="numeric" min="500" max="100000000" step="any" value="5000" required></label>
+        <label class="field">Başlangıç parası (TL)<input id="capital" type="number" inputmode="numeric" min="2000" max="100000000" step="any" value="5000" required></label>
+        <fieldset><legend>Strateji</legend><div class="seg">
+          <label><input type="radio" name="strat" value="mix" checked><span>Karma</span></label>
+          <label><input type="radio" name="strat" value="trend"><span>Güç takibi</span></label>
+          <label><input type="radio" name="strat" value="dip"><span>Dip avcısı</span></label></div></fieldset>
         <fieldset><legend>Risk</legend><div class="seg">
-          <label><input type="radio" name="profile" value="low" checked><span>Düşük</span></label>
-          <label><input type="radio" name="profile" value="mid"><span>Dengeli</span></label>
+          <label><input type="radio" name="profile" value="low"><span>Düşük</span></label>
+          <label><input type="radio" name="profile" value="mid" checked><span>Dengeli</span></label>
           <label><input type="radio" name="profile" value="high"><span>Yüksek</span></label></div></fieldset>
-        <fieldset><legend>İşlem sıklığı</legend><div class="seg">
-          <label><input type="radio" name="often" value="0" checked><span>Seçici</span></label>
-          <label><input type="radio" name="often" value="1"><span>Sık</span></label></div></fieldset>
-        <fieldset><legend>Piyasalar</legend><div class="checks">
-          <label><input type="checkbox" name="market" value="BIST" checked> Borsa İstanbul</label>
-          <label><input type="checkbox" name="market" value="US" checked> ABD</label>
-          <label><input type="checkbox" name="market" value="CRYPTO" checked> Kripto</label></div></fieldset>
       </div>
-      <p id="riskNote" class="soft"></p>
-      <details><summary>İşlem ücretleri</summary>
-        <div class="fields fees">
-          <label class="field">BIST komisyonu (%)<input id="fBIST" type="number" min="0" max="5" step="any" value="0"></label>
-          <label class="field">ABD, emir başı (dolar)<input id="fUS" type="number" min="0" max="50" step="any" value="1.5"></label>
-          <label class="field">Dolar çevirme farkı (%)<input id="fFX" type="number" min="0" max="5" step="any" value="0.2"></label>
-          <label class="field">Kripto komisyonu (%)<input id="fCRYPTO" type="number" min="0" max="5" step="any" value="0.15"></label>
-        </div>
-        <p class="soft">Midas'ın Aralık 2026'da yayımladığı ücretler: Borsa İstanbul komisyonsuz, ABD'de emir başı 1,5 dolar, kriptoda %0,15. Dolar çevirme farkını Midas yayımlamıyor; %0,2 bizim varsayımımızdır. Piyasadaki alış-satış farkı ayrıca hesaba katılır, vergi katılmaz.</p>
-      </details>
-      <button class="primary" id="start" type="submit" disabled>Veriler yükleniyor…</button>
+      <p id="stratNote" class="soft"></p>
+      <div class="checks">
+        <label><input type="checkbox" id="bnb" checked> Komisyonu BNB ile öde (%0,075, yoksa %0,1)</label>
+        <label><input type="checkbox" id="stock"> ABD hisse tokenlarını da ekle (Nvidia, Apple, Tesla…)</label>
+      </div>
+      <p class="soft">Hisse tokenları Haziran 2026'da işleme açıldı. Kısa geçmişlerinde sonucu kötüleştirdikleri için kapalı başlar. Türkiye'den alınıp alınamadıklarını doğrulayamadık.</p>
+      <button class="primary" id="start" type="submit" disabled>Binance'e bağlanılıyor…</button>
     </form>
 
     <div id="dash" hidden>
       <div class="hero panel">
         <div class="heroTop">
           <div><div class="lbl">Toplam değer</div><div class="big" id="eq"></div><div class="pl" id="pl"></div></div>
-          <div class="ctl"><span id="next" class="soft"></span><button id="stop" class="ghost">Bitir ve kaydet</button></div>
+          <div class="ctl"><button id="stop" class="ghost">Bitir ve kaydet</button></div>
         </div>
+        <p id="now" class="now"></p>
+        <div class="seg small" role="group" aria-label="Grafik aralığı"><label><input type="radio" name="range" value="live" checked><span>Saniyelik</span></label><label><input type="radio" name="range" value="all"><span>Tümü</span></label></div>
         <div id="eqChart" class="chart" role="img" aria-label="Toplam değerin zaman içindeki grafiği"></div>
         <dl class="stats" id="stats"></dl>
       </div>
@@ -65,33 +60,38 @@
         <div class="panel"><h2>Elde tutulanlar</h2><div id="positions"></div></div>
         <div class="panel"><h2>Sistemin hareketleri</h2><ol id="log" class="log" aria-live="polite"></ol></div>
       </div>
-      <div class="panel"><h2>Kapanan işlemler</h2><div id="trades"></div></div>
+      <div class="panel"><h2>Satışlar</h2><div id="trades"></div></div>
     </div>
 
     <div class="cols wideLeft">
-      <div class="panel"><h2>Taranan varlıklar</h2>
-        <p class="soft">Puan −100 ile +100 arasıdır. Ayrıntı ve grafik için satıra dokunun.</p>
+      <div class="panel"><h2>Canlı piyasa</h2>
+        <p class="soft">Fiyatlar saniyede bir değişir. Grafik için satıra dokunun.</p>
         <div id="scan"></div></div>
       <div class="panel"><h2>Haberler</h2>
-        <p class="soft">Başlıklar kelime listesiyle olumlu veya olumsuz diye işaretlenir. Yanılabilir.</p>
+        <p class="soft">Bilgi amaçlıdır. Haberlerin kazandırdığını sınayamadığımız için alım satıma girmez.</p>
         <ul id="news" class="news"></ul></div>
     </div>
   </section>
 
   <section id="tab-test" hidden>
     <div class="panel"><h1>Geçmiş test</h1>
-      <p class="soft">Aynı karar motorunu son haftaların gerçek fiyatları üzerinde çalıştırır. Haber ve şirket verisi geçmişe dönük bulunmadığı için bu testte kullanılmaz. Geçmiş sonuç geleceği garanti etmez.</p><p class="soft">Motorun ayarları Haziran–Ekim 2026 kripto fiyatlarına bakılarak seçildi. Bu yüzden o dönemi kapsayan testler olduğundan iyi görünür. Hisselerin uzun geçmişi şu an alınamadığı için hisse kararları henüz geçmişte sınanmadı.</p>
-      <div class="fields"><label class="field">Süre<select id="btDays"><option value="7">Son 7 gün</option><option value="14">Son 14 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option><option value="180">Son 180 gün</option></select></label>
-      <button class="primary" id="btRun">Üç risk seviyesini karşılaştır</button></div>
-      <p class="soft">Para, piyasa, sıklık ve ücretler Canlı sekmesindeki kurulum formundan alınır.</p>
+      <p class="soft">Aynı motoru gerçek Binance fiyatlarında, komisyonuyla çalıştırır. Para ve risk ayarı Canlı sekmesindeki kurulum formundan alınır.</p>
+      <div class="fields"><label class="field">Süre<select id="btDays"><option value="30">Son 30 gün</option><option value="90" selected>Son 90 gün</option><option value="180">Son 180 gün</option><option value="365">Son 1 yıl</option></select></label>
+      <button class="primary" id="btRun">Üç stratejiyi karşılaştır</button></div>
       <p id="btMsg" class="soft" aria-live="polite"></p>
-      <div id="btLegend" class="legend"></div><div id="btChart" class="chart" hidden role="img" aria-label="Risk seviyelerine göre geçmiş test sonuçları"></div>
+      <div id="btLegend" class="legend"></div><div id="btChart" class="chart" hidden role="img" aria-label="Stratejilerin geçmiş test sonuçları"></div>
       <div id="btOut"></div></div>
+    <div class="panel"><h2>Stratejiyi nasıl seçtik?</h2>
+      <p>Şubat 2024 ile Aralık 2025 arasında 180 ayar denendi ve biri seçildi. Sonra bu ayar, seçimde hiç kullanılmayan son 1 yılda (Aralık 2025 – Aralık 2026) sınandı. Dip avcısının ayarı ise son 1 yıla bakılarak seçildi; sonucu bu yüzden olduğundan iyi görünebilir.</p>
+      <table><thead><tr><th>Dengeli risk, komisyon dahil</th><th class="n">Son 1 yıl</th><th class="n">En büyük düşüş</th></tr></thead><tbody>
+      <tr><td>Güç takibi</td><td class="n up">+%9,4</td><td class="n">%19,4</td></tr><tr><td>Karma</td><td class="n up">+%4,3</td><td class="n">%12,2</td></tr><tr><td>Dip avcısı</td><td class="n up">+%1,2</td><td class="n">%9,6</td></tr><tr><td>Bitcoin alıp beklemek</td><td class="n down">−%46</td><td class="n">–</td></tr></tbody></table>
+      <p class="soft" style="margin-top:12px">Dakikalar içinde al-sat yapan kurallar da denendi. 1 saate kadar süren işlemlerin ortalama brüt kazancı %0,1 dolayında kaldı, gidiş-dönüş maliyet ise yaklaşık %0,2. Bu yüzden sistem her saniye fiyatı izler ama her saniye işlem yapmaz.</p>
+      <p class="soft">Güç takibi ayara duyarlıdır: 14 yerine 10 günlük güce bakınca aynı dönemde kazanç +%65'ten +%2'ye düştü. Başlangıç gününü 3 gün kaydırmak bile Karma ve Dip avcısı sonucunu 1–2 puan oynattı. Test, bugün hâlâ büyük olan varlıklarla yapıldı; bu da sonucu biraz iyi gösterir. Geçmiş sonuç geleceği garanti etmez.</p></div>
   </section>
 
   <section id="tab-runs" hidden><div class="panel"><h1>Denemeler</h1><p class="soft">Bitirdiğiniz simülasyonlar bu tarayıcıda saklanır.</p><div id="runs"></div></div></section>
 </main>
-<footer><p>Midas'ın dışarıya açık bir API'si bulunamadığı için bu sayfa Midas hesabına bağlı değildir ve gerçek emir göndermez. Kripto fiyatları Binance'ten anlık gelir. Hisse fiyatları ve şirket verileri TradingView'den alınır ve 15 dakika gecikir. Haberler Google Haberler'den derlenir. Yatırım tavsiyesi değildir.</p><p>Grafikler: <a href="https://www.tradingview.com/" rel="noopener">TradingView</a> Lightweight Charts™</p></footer>
+<footer><p>Fiyatlar Binance'in herkese açık verisinden gelir. Bu sayfa hiçbir hesaba bağlı değildir ve gerçek emir göndermez. Haberler Google Haberler'den derlenir. Yatırım tavsiyesi değildir.</p><p>Grafikler: <a href="https://www.tradingview.com/" rel="noopener">TradingView</a> Lightweight Charts™</p></footer>
 <dialog id="detail"><div class="dhead"><h2 id="dTitle"></h2><button class="ghost" id="dClose">Kapat</button></div><div id="dChart" class="chart"></div><div id="dBody"></div></dialog>
 <script type="module" src="app.js"></script>
 </body>

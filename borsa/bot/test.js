@@ -1,32 +1,20 @@
-// node borsa/bot/test.js  (uydurma verilerle yalnız motorun tutarlılığını sınar)
+// node borsa/bot/test.js : uydurma verilerle motorun tutarlılığını sınar (kazancı değil)
 import assert from 'node:assert/strict';
 import * as E from '../engine.js';
-let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gauss = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283 * rnd());
-const T0 = Math.floor(Date.UTC(2026, 0, 5) / 1000), N = 96 * 40;
-function mk(s, m, drift, vol = 0.003) {
-  let c = 100; const d = [], b = []; for (let i = 260; i > 0; i--) { c *= Math.exp(drift * 20 + gauss() * vol * 8); d.push([T0 - i * 86400, c]); }
-  for (let i = 0; i < N; i++) { const o = c; c *= Math.exp(drift + gauss() * vol); b.push([T0 + i * 900, o, Math.max(o, c) * 1.001, Math.min(o, c) * 0.999, c, 100]); if (i % 96 === 95) d.push([T0 + (i - 95) * 900, c]); }
-  return E.prepare({ s, code: s, m }, b, d);
-}
-const data = { sym: { A: mk('A', 'CRYPTO', 0.0003), B: mk('B', 'CRYPTO', -0.0003), C: mk('C', 'CRYPTO', 0.0001), D: mk('D', 'BIST', 0.0003), U: mk('U', 'US', 0.0004) }, index: {}, fx: mk('FX', 'MACRO', 0, 0.0001) };
-const all = ['CRYPTO', 'BIST', 'US'], start = T0 + 100 * 900, end = T0 + N * 900;
-const go = (d, to = end, o = {}) => { const r = E.newRun({ capital: 5000, profile: 'mid', markets: all, t: start, ...o }); E.replay(r, d, to); return r; };
-const r = go(data);
-assert(r.trades.length > 5, 'işlem yok'); 
-// Para korunumu: nakit = sermaye + gerçekleşen - açık pozisyonlara ödenen
-const paid = Object.values(r.pos).reduce((a, q) => a + q.paid, 0);
-assert(Math.abs(r.cash - (r.capital + E.stats(r).realized - paid)) < 1e-6, 'para korunumu bozuk'); assert(r.cash >= 0);
-for (const x of r.trades) { assert(x.t1 >= x.t0); if (x.m === 'BIST') assert(Number.isInteger(x.qty)); }
-// Geleceğe bakma yok: sonraki mumlar değişse de önceki kararlar aynı kalmalı
-const mid = T0 + 20 * 96 * 900, cut = { ...data, sym: Object.fromEntries(Object.entries(data.sym).map(([k, p]) => [k, E.prepare(p.meta, p.bars.map(b => b[0] >= mid ? [b[0], 1, 1, 1, 1, 1] : b), p.bars && [...p.dt].map((t, i) => [t, t + 86400 > mid ? 1 : p.dc[i]]))])) };
-assert.deepEqual(go(data, mid).trades, go(cut, mid).trades, 'geleceğe bakıyor');
-// Parçalı oynatma = tek seferde oynatma
-const h = E.newRun({ capital: 5000, profile: 'mid', markets: all, t: start }); E.replay(h, data, mid); const h2 = JSON.parse(JSON.stringify(h)); E.replay(h2, data, end); assert.deepEqual(h2.trades, r.trades);
-// Küçük parada 1,5 $ sabit ücret ABD alımını engellemeli
-assert(!r.trades.some(x => x.m === 'US') && !r.pos.U, 'ABD masraf kapısı çalışmıyor');
-const free = structuredClone(E.FEES); free.US.fixUsd = 0; assert(go(data, end, { fees: free, markets: ['US'] }).log.some(l => l.k === 'buy'), 'ücretsizken ABD alımı olmalı');
-// Sigorta: çöküşte dur ve kapat
-const crash = { ...data, sym: { A: E.prepare(data.sym.A.meta, data.sym.A.bars.map(b => b[0] >= mid ? b.map((x, i) => i && i < 5 ? x * 0.4 : x) : b), [...data.sym.A.dt].map((t, i) => [t, data.sym.A.dc[i]])) } };
-const k = go(crash, end, { profile: 'high' }); console.log('çöküş', k.curve.at(-1)[1].toFixed(0), k.halted);
-assert(E.sessionOpen('BIST', Date.UTC(2026, 11, 23, 8) / 1000)); assert(!E.sessionOpen('BIST', Date.UTC(2026, 11, 23, 16) / 1000)); assert(!E.sessionOpen('US', Date.UTC(2026, 11, 26, 16) / 1000)); assert(E.sessionOpen('US', Date.UTC(2026, 11, 23, 15) / 1000));
-console.log('tamam:', r.trades.length, 'işlem, sonuç', r.curve.at(-1)[1].toFixed(2));
+import { DIP } from '../universe.js';
+let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, ga = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283 * rnd());
+const N = 12 * 24 * 100, T0 = Math.floor(Date.UTC(2026, 0, 1) / 1000), raw = { H: {}, M: {} };
+DIP.forEach((s, k) => { let c = 100; const m = [], h = []; for (let i = 0; i < N; i++) { const o = c; c *= Math.exp(ga() * 0.002 + (k + 3) * 1e-5 + (rnd() < 0.0004 ? -0.05 : 0)); m.push([T0 + i * 300, o, Math.max(o, c) * 1.0005, Math.min(o, c) * 0.9995, c]); if (i % 12 === 11) { const w = m.slice(-12); h.push([w[0][0], w[0][1], Math.max(...w.map(b => b[2])), Math.min(...w.map(b => b[3])), c]); } } raw.M[s] = m; raw.H[s] = h; });
+const mk = (cut = Infinity) => Object.fromEntries(['H', 'M'].map(K => [K, Object.fromEntries(DIP.map(s => [s, E.series(raw[K][s].map(b => b[0] + (K === 'H' ? 3600 : 300) > cut ? [b[0], 1, 1, 1, 1] : b))]))]));
+const D = mk(), a = T0 + 1300 * 3600, mid = T0 + 1800 * 3600, end = T0 + N * 300, go = (d, to, o) => E.replay(E.newRun({ capital: 1000, strat: 'mix', profile: 'mid', syms: DIP, t: a, ...o }), d, to);
+const r = go(D, end); assert(r.trades.length > 20); assert(r.trades.some(x => x.k === 'dip') && r.trades.some(x => x.k === 'trend'));
+const cost = E.positions(r).reduce((x, q) => x + q.cost, 0), cash = Object.values(r.sl).reduce((x, s) => x + s.cash, 0);
+assert(Math.abs(cash + cost - 1000 - E.stats(r).realized) < 1e-6, 'para korunumu'); assert(Object.values(r.sl).every(s => s.cash >= -1e-9));
+assert.deepEqual(go(D, mid).trades, go(mk(mid), mid).trades, 'geleceğe bakıyor');
+const p = JSON.parse(JSON.stringify(go(D, mid))); assert.deepEqual(E.replay(p, D, end).trades, r.trades, 'parçalı oynatma farklı');
+for (const x of r.trades.filter(x => x.k === 'dip' && x.why.startsWith('zarar'))) assert(x.pnl < 0);
+// Sigorta: fiyatlar %60 düşünce her şey satılmalı, sonra alım olmamalı
+const l = go(D, mid, { strat: 'trend', profile: 'high' }); if (E.positions(l).length) { const w = E.positions(l)[0], k = l.sl.trend; k.cash = 0; E.live(l, D, mid + 1, (s, d) => D.H[s].c[1799] * 0.4); assert(l.halted); assert.equal(E.positions(l).length, 0); const o = l.orders; E.live(l, D, mid + 3600, () => 50); assert.equal(l.orders, o); assert(w); }
+// En küçük emir: 5 USDT altı açılmaz
+assert.equal(go(D, end, { capital: 15 }).orders, 0);
+console.log('tamam:', r.trades.length, 'satış,', r.orders, 'emir');

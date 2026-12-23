@@ -1,4 +1,4 @@
-// Haber başlığı puanlama: şeffaf sözlük yöntemi (yapay zekâ değil). Sonuç -1..+1.
+// Haber başlığını kelime listesiyle olumlu/olumsuz işaretler. Yalnız bilgi amaçlıdır, alım satıma girmez.
 import { UNIVERSE } from './universe.js';
 const POS = ['rekor kâr', 'rekor kar', 'net kâr', 'kâr açıkladı', 'kârını artırdı', 'yükseldi', 'yükseliş', 'yükseliyor', 'arttı', 'artış', 'rekor', 'sözleşme imzala', 'anlaşma imzala', 'ihale kazan', 'yeni sipariş', 'temettü', 'geri alım', 'hedef fiyatını yükselt', 'hedef yükselt', 'not artır', 'olumlu', 'pozitif', 'güçlü', 'ralli', 'toparlan', 'faiz indir',
   'beats', 'surge', 'soar', 'jump', 'rally', 'rallies', 'record high', 'upgrade', 'raises', 'gains', 'rises', 'climbs', 'strong', 'buyback', 'outperform', 'tops estimates', 'rate cut', 'approval'];
