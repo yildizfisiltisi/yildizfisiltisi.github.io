@@ -2,7 +2,7 @@ name: Borsa verisi
 on:
   schedule: [{ cron: '*/10 * * * *' }]
   workflow_dispatch:
-  push: { branches: ['claude/kind-dirac-gkc9sc'], paths: ['borsa/bot/**', '.github/workflows/borsa-veri.yml'] }
+  push: { branches: ['main'], paths: ['borsa/bot/**', '.github/workflows/borsa-veri.yml'] }
 permissions: { contents: write }
 concurrency: { group: borsa-veri, cancel-in-progress: false }
 jobs:

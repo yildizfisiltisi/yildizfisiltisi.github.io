@@ -22,7 +22,7 @@ function merge(a = [], b = []) { if (!b.length) return a; const f = b[0][0]; ret
 
 function rebuild(s) {
   const meta = BYSYM[s] ?? { s, code: s, m: 'MACRO' }, q = feed.q[s], b = feed.bars[s] ?? [], d = feed.daily[s] ?? []; if (!q && (!b.length || !d.length)) return;
-  const live = q ? { p: q.p, t: q.pt } : feed.data.sym[s]?.live, end = nowS(), p = prepare(meta, b.filter(x => x[0] + BAR <= end), d);
+  const live = q ? { p: q.p, t: q.pt } : feed.data.sym[s]?.live, end = q ? q.pt : nowS(), p = prepare(meta, b.filter(x => x[0] + BAR <= end), d);
   p.live = live; p.q = q?.q;
   if (BYSYM[s]) feed.data.sym[s] = p;
   if (s === 'USDTRY=X') feed.data.fx = p;
@@ -76,7 +76,7 @@ export function stream(onTick) {
 /** Kapalı kalınan süre / geçmiş test için eski kripto mumlarını tamamla */
 export async function deepCrypto(from) {
   await Promise.all(CR.map(async u => {
-    for (let k = 0; k < 9; k++) {
+    for (let k = 0; k < 20; k++) {
       const b = feed.bars[u.s]; if (!b?.length || b[0][0] <= from) return;
       const r = kl(await binance(`klines?symbol=${u.s}&interval=15m&limit=1000&endTime=${b[0][0] * 1000 - 1}`)); if (!r.length) return;
       feed.bars[u.s] = [...r, ...b]; 

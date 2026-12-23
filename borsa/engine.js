@@ -100,8 +100,8 @@ export function sessionOpen(m, t) {
   return m === 'BIST' ? x >= 600 && x <= 1080 : x >= 570 && x <= 960;
 }
 
-export function newRun({ capital, profile, markets, fees = FEES, t, name = '' }) {
-  return { v: 1, id: t + '-' + Math.random().toString(36).slice(2, 7), name, start: t, lastT: t, capital, cash: capital, profile, markets: [...markets], fees: structuredClone(fees),
+export function newRun({ capital, profile, markets, fees = FEES, often = false, t }) {
+  return { v: 1, id: t + '-' + Math.random().toString(36).slice(2, 7), often, start: t, lastT: t, capital, cash: capital, profile, markets: [...markets], fees: structuredClone(fees),
     pos: {}, trades: [], log: [], curve: [[t, capital]], peak: capital, maxDD: 0, day: dayTR(t), dayEq: capital, dayStop: false, halted: false, ended: false, cool: {}, feesPaid: 0, scans: 0 };
 }
 export function fxAt(data, t) {
@@ -156,7 +156,7 @@ export function step(run, data, t, ctx = {}) {
     q.last = w.price; q.pt = Math.max(q.pt, w.pt);
     if (out != null) { const win = q.stop > q.entry; sell(run, data, q, out, at, win ? 'kâr koruma seviyesine indi' : 'zarar-kes seviyesine indi', win ? 'trail' : 'stop'); continue; }
     if (!w.fresh || !sessionOpen(q.m, w.pt)) continue;
-    if (w.score < RULES.exitScore) sell(run, data, q, w.price, t, `sinyal zayıfladı (puan ${pt100(w.score)})`, 'signal');
+    if (w.trend != null && w.score < RULES.exitScore) sell(run, data, q, w.price, t, `sinyal zayıfladı (puan ${pt100(w.score)})`, 'signal');
     else if (t - q.t > RULES.maxHold && w.price < q.entry * 1.01) sell(run, data, q, w.price, t, 'uzun süredir ilerlemiyor', 'time');
   }
 
@@ -174,7 +174,7 @@ export function step(run, data, t, ctx = {}) {
   const table = [];
   for (const [s, w] of Object.entries(views)) {
     const p = data.sym[s], m = p.meta.m; if (!run.markets.includes(m)) continue;
-    const g = regime(data, m, t, ctx.live), need = P.entry + (g < 0 ? 0.10 : 0), row = { s, ...w, regime: g, need };
+    const g = regime(data, m, t, ctx.live), need = P.entry - (run.often ? 0.24 : 0) + (g < 0 ? 0.10 : 0), row = { s, ...w, regime: g, need };
     row.why = run.pos[s] ? 'elde' : gate(run, data, p, w, row, t, P, eq);
     table.push(row);
   }
