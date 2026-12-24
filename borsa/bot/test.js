@@ -1,20 +1,31 @@
-// node borsa/bot/test.js : uydurma verilerle motorun tutarlılığını sınar (kazancı değil)
+// node borsa/bot/test.js : yapay veriyle tutarlılık sınaması (ağ gerekmez)
 import assert from 'node:assert/strict';
-import * as E from '../engine.js';
-import { DIP } from '../universe.js';
-let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, ga = () => Math.sqrt(-2 * Math.log(rnd())) * Math.cos(6.283 * rnd());
-const N = 12 * 24 * 100, T0 = Math.floor(Date.UTC(2026, 0, 1) / 1000), raw = { H: {}, M: {} };
-DIP.forEach((s, k) => { let c = 100; const m = [], h = []; for (let i = 0; i < N; i++) { const o = c; c *= Math.exp(ga() * 0.002 + (k + 3) * 1e-5 + (rnd() < 0.0004 ? -0.05 : 0)); m.push([T0 + i * 300, o, Math.max(o, c) * 1.0005, Math.min(o, c) * 0.9995, c]); if (i % 12 === 11) { const w = m.slice(-12); h.push([w[0][0], w[0][1], Math.max(...w.map(b => b[2])), Math.min(...w.map(b => b[3])), c]); } } raw.M[s] = m; raw.H[s] = h; });
-const mk = (cut = Infinity) => Object.fromEntries(['H', 'M'].map(K => [K, Object.fromEntries(DIP.map(s => [s, E.series(raw[K][s].map(b => b[0] + (K === 'H' ? 3600 : 300) > cut ? [b[0], 1, 1, 1, 1] : b))]))]));
-const D = mk(), a = T0 + 1300 * 3600, mid = T0 + 1800 * 3600, end = T0 + N * 300, go = (d, to, o) => E.replay(E.newRun({ capital: 1000, strat: 'mix', profile: 'mid', syms: DIP, t: a, ...o }), d, to);
-const r = go(D, end); assert(r.trades.length > 20); assert(r.trades.some(x => x.k === 'dip') && r.trades.some(x => x.k === 'trend'));
-const cost = E.positions(r).reduce((x, q) => x + q.cost, 0), cash = Object.values(r.sl).reduce((x, s) => x + s.cash, 0);
-assert(Math.abs(cash + cost - 1000 - E.stats(r).realized) < 1e-6, 'para korunumu'); assert(Object.values(r.sl).every(s => s.cash >= -1e-9));
-assert.deepEqual(go(D, mid).trades, go(mk(mid), mid).trades, 'geleceğe bakıyor');
-const p = JSON.parse(JSON.stringify(go(D, mid))); assert.deepEqual(E.replay(p, D, end).trades, r.trades, 'parçalı oynatma farklı');
-for (const x of r.trades.filter(x => x.k === 'dip' && x.why.startsWith('zarar'))) assert(x.pnl < 0);
-// Sigorta: fiyatlar %60 düşünce her şey satılmalı, sonra alım olmamalı
-const l = go(D, mid, { strat: 'trend', profile: 'high' }); if (E.positions(l).length) { const w = E.positions(l)[0], k = l.sl.trend; k.cash = 0; E.live(l, D, mid + 1, (s, d) => D.H[s].c[1799] * 0.4); assert(l.halted); assert.equal(E.positions(l).length, 0); const o = l.orders; E.live(l, D, mid + 3600, () => 50); assert.equal(l.orders, o); assert(w); }
-// En küçük emir: 5 USDT altı açılmaz
-assert.equal(go(D, end, { capital: 15 }).orders, 0);
-console.log('tamam:', r.trades.length, 'satış,', r.orders, 'emir');
+import { COINS, RISK, MIN, Tape, Brain, newRun, decide, equity, resume } from '../engine.js';
+let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, N = COINS.length;
+const model = { first: COINS.map((_, i) => Array.from({ length: (i < 2 ? 2 : 3) * 12 + 1 }, () => (rnd() - 0.5) * 0.2)), second: COINS.map(() => [0.3, ...Array(11).fill(0)]) };
+const sim = (opt, n = 900, f = null) => {
+  s = 11; const b = new Brain(model), px = COINS.map((_, i) => 100 * (i + 1)); let run = null, bk, looks = [];
+  for (let t = 1; t < 1900 + n; t++) {
+    px.forEach((p, i) => { px[i] = p * (1 + (rnd() - 0.5) * 4e-4 + (f?.(t) ?? 0)); const v = 1000 * rnd(); b.tape[i].push(t, px[i], v, v * rnd()); });
+    bk = px.map(p => [p * 0.99999, p * 1.00001, 1 + rnd(), 1 + rnd()]); if (!b.ok) continue;
+    const l = b.look(t, bk); looks.push(l[0].bp); if (t < 1900) continue; run ??= newRun({ tl: 5000, fx: 50, ask: 50, risk: 'mid', pace: 10, fee: 0, ...opt, t: t - 1 });
+    const o = run.orders; decide(run, l, bk, t); assert.ok(run.cash >= -1e-9, 'nakit eksi'); assert.ok(run.halted || run.orders > o || t - run.lastOrder < run.pace, 'tempo tutmadı');
+  }
+  return { run, bk, looks };
+};
+for (const pace of [5, 10, 18]) for (const fee of [0, 0.00075]) {
+  const { run, bk } = sim({ pace, fee }); assert.ok(run.orders / (run.active / 60) >= 3, 'dakikada 3 işlemden az');
+  resume(run, bk, run.lastT + 100); assert.equal(Object.keys(run.pos).length, 0);
+  assert.ok(Math.abs(run.tape.length <= 300 && equity(run, bk) - run.cash) < 1e-9); assert.ok(run.wins <= run.closed);
+}
+{ // para korunumu: nakit değişimi = satış karları toplamı
+  const { run, bk } = sim({}, 120); resume(run, bk, 1e6); const p = run.tape.reduce((a, e) => a + (e.pnl ?? 0), 0); assert.ok(run.tape.length < 200); assert.ok(Math.abs(run.cash - run.cap - p) < 1e-8, 'para korunmadı');
+}
+{ // geleceğe bakmama: ortak geçmiş aynı öngörüyü verir
+  const a = sim({}, 100).looks, b = sim({}, 300).looks; assert.deepEqual(a, b.slice(0, a.length));
+}
+{ // kayıp sigortası
+  const { run } = sim({ risk: 'high', fee: 0.001 }, 9000); assert.ok(run.halted, 'sigorta atmadı'); assert.ok(run.dd < RISK.high.dd + 0.01); assert.equal(Object.keys(run.pos).length, 0);
+}
+{ const T = new Tape(); T.push(1, 10, 1, 1); T.push(4, 11, 1, 1); assert.deepEqual(T.t, [1, 2, 3, 4]); T.push(3, 9, 1, 1); assert.equal(T.t.length, 4); }
+assert.ok(MIN >= 5 && N === 6); console.log('tamam');
